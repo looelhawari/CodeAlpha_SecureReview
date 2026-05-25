@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VulnHunter — AI Code Security Scanner</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🔍</span>
+      <div>
+        <div class="brand-name">VulnHunter</div>
+        <div class="brand-tag">AST static analyzer · AI-augmented · 10 OWASP rules</div>
+      </div>
+    </div>
+    <div class="hud">
+      <span class="hud-item"><span class="hud-label">AI</span><span id="ai-status" class="muted">checking…</span></span>
+      <a class="hud-item link" href="https://github.com" target="_blank">CodeAlpha · Task 3</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="upload-panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="drop">📄 Upload file</button>
+        <button class="tab" data-tab="paste">📝 Paste code</button>
+        <button class="tab" data-tab="zip">📦 Upload .zip</button>
+      </div>
+
+      <!-- Drop / file picker -->
+      <div class="tab-pane active" id="pane-drop">
+        <div id="dropzone" class="dropzone">
+          <div class="dz-icon">⬆️</div>
+          <div class="dz-title">Drag a <code>.py</code> file here</div>
+          <div class="dz-sub">or <label for="file-input" class="link">browse to upload</label></div>
+          <input id="file-input" type="file" accept=".py" hidden />
+          <div class="dz-limits">Max 5 MB · file is parsed, never executed</div>
+        </div>
+      </div>
+
+      <!-- Paste -->
+      <div class="tab-pane" id="pane-paste">
+        <textarea id="paste-area" spellcheck="false" placeholder="Paste Python code here, then click Scan…
+Example:
+import sqlite3
+def lookup(id):
+    cur = sqlite3.connect('x.db').cursor()
+    cur.execute(f&quot;SELECT * FROM u WHERE id={id}&quot;)
+    return cur.fetchone()
+"></textarea>
+        <div class="paste-actions">
+          <input id="paste-filename" type="text" placeholder="filename.py" value="snippet.py" />
+          <button id="btn-paste-scan" class="btn-primary">Scan snippet</button>
+        </div>
+      </div>
+
+      <!-- Zip -->
+      <div class="tab-pane" id="pane-zip">
+        <div id="zipzone" class="dropzone">
+          <div class="dz-icon">📦</div>
+          <div class="dz-title">Drag a <code>.zip</code> of your project</div>
+          <div class="dz-sub">or <label for="zip-input" class="link">browse to upload</label></div>
+          <input id="zip-input" type="file" accept=".zip" hidden />
+          <div class="dz-limits">Max 5 MB upload · 25 MB extracted · 500 files</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="results hidden">
+      <header class="results-head">
+        <div>
+          <h2 id="r-target">—</h2>
+          <div class="r-meta">
+            <span id="r-total"></span> findings ·
+            <span id="r-counts"></span>
+          </div>
+        </div>
+        <button id="btn-explain-all" class="btn-ghost" title="Generate AI explanations for every finding">
+          ✨ Explain all with AI
+        </button>
+      </header>
+      <div id="findings-list"></div>
+    </section>
+
+    <section id="empty-state" class="empty-state">
+      <div>
+        <h2>Drop a Python file to scan it for OWASP-grade issues.</h2>
+        <p class="muted">
+          VulnHunter walks the AST and flags
+          SQLi · command injection · XSS · hardcoded secrets · weak hashes ·
+          insecure pickle · open redirect · SSRF · path traversal · debug mode.
+        </p>
+        <p class="muted">Each finding can be deepened with an AI explanation and a suggested fix.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
